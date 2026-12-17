@@ -433,6 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const keyboardOffset = Math.max(0, window.innerHeight - visibleHeight);
         document.documentElement.style.setProperty("--chat-visible-height", `${visibleHeight}px`);
         document.documentElement.style.setProperty("--chat-keyboard-offset", `${keyboardOffset}px`);
+        chatPanel.classList.toggle("keyboard-open", keyboardOffset > 120);
     };
     syncChatViewport();
     window.addEventListener("resize", syncChatViewport, { passive: true });

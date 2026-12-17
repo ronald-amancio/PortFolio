@@ -64,7 +64,9 @@ body.modal-open { overflow: hidden; }
 .portfolio-chat-form button { width: 39px; color: #fff; border: 0; border-radius: 9px; background: #149d99; cursor: pointer; }
 .portfolio-chat-note { margin: 0; padding: 0 16px 13px; color: #708187; font-size: 10px; }
 @media (max-width: 900px) { .portfolio-chat { right: 16px; bottom: calc(76px + var(--chat-keyboard-offset, 0px)); width: min(390px, calc(100vw - 32px)); height: min(680px, calc(var(--chat-visible-height, 100dvh) - 96px)); } }
+@media (min-width: 521px) and (max-width: 900px) { .portfolio-chat.keyboard-open { right: 12px; bottom: 8px; width: min(560px, calc(100vw - 24px)); height: max(360px, calc(var(--chat-visible-height, 100dvh) - 16px)); border-radius: 16px; } }
 @media (max-width: 520px) { .portfolio-chat-launcher { right: 14px; bottom: 76px; } .portfolio-chat { right: 8px; bottom: calc(70px + var(--chat-keyboard-offset, 0px)); width: calc(100vw - 16px); height: calc(var(--chat-visible-height, 100dvh) - 88px); border-radius: 16px; } }
+@media (max-width: 520px) { .portfolio-chat.keyboard-open { right: 8px; bottom: 8px; width: calc(100vw - 16px); height: max(320px, calc(var(--chat-visible-height, 100dvh) - 16px)); } }
 [hidden] { display: none !important; }
 
 button, input, textarea { font: inherit; }
