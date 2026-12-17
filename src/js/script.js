@@ -485,7 +485,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return getChatReply(question);
     };
-    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); syncChatViewport(); refreshChatKnowledge(); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus({ preventScroll: true }); window.setTimeout(() => { syncChatViewport(); chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80); };
+    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); if (window.matchMedia("(min-width: 521px) and (max-width: 1024px)").matches) { const tabletHeight = Math.min(680, Math.max(420, window.innerHeight - 110)); document.documentElement.style.setProperty("--chat-tablet-height", `${tabletHeight}px`); } syncChatViewport(); refreshChatKnowledge(); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus({ preventScroll: true }); window.setTimeout(() => { syncChatViewport(); chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80); };
     chatInput.addEventListener("focus", () => window.setTimeout(() => { syncChatViewport(); chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 120));
     const closeChat = () => { chatPanel.hidden = true; chatLauncher.setAttribute("aria-expanded", "false"); chatLauncher.focus(); };
     chatLauncher.addEventListener("click", openChat); chatClose.addEventListener("click", closeChat);
