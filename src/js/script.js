@@ -426,6 +426,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatMessages = document.getElementById("portfolioChatMessages");
     const chatForm = document.getElementById("portfolioChatForm");
     const chatInput = document.getElementById("portfolioChatInput");
+    const chatAiEndpoint = window.PORTFOLIO_AI_ENDPOINT || "";
     const offensiveWords = /(?:\b(?:fuck|shit|bitch|asshole|bastard|idiot|stupid|dumbass|moron|cunt|slut|whore)\b|\b(?:f+u+c+k|s+h+i+t)\b)/i;
     const chatKnowledge = {
         projects: "Ronald's strongest matches are TenFreight Portal V2 for logistics workflows, Celestial Meadows for enterprise HR and operations, and Sharpsuite and TenFreight Website for WordPress service-led experiences.",
@@ -450,10 +451,30 @@ document.addEventListener("DOMContentLoaded", () => {
         else reply = chatKnowledge.fallback;
         return greeting ? `Thanks for reaching out. ${reply}` : reply;
     };
-    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus(); };
+    const refreshChatKnowledge = async () => {
+        try {
+            const response = await fetch("resources/data/assistant-knowledge.json", { cache: "no-store" });
+            if (!response.ok) return;
+            const updated = await response.json();
+            Object.assign(chatKnowledge, updated);
+        } catch (error) {
+            // Keep the embedded fallback available when the static data file is unavailable.
+        }
+    };
+    const getConversationalReply = async (question) => {
+        if (!chatAiEndpoint) return getChatReply(question);
+        try {
+            const response = await fetch(chatAiEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question, knowledge: chatKnowledge }) });
+            if (response.ok) { const data = await response.json(); if (typeof data.reply === "string" && data.reply.trim()) return data.reply.trim(); }
+        } catch (error) {
+            // Use the safe local response if the optional model proxy is unavailable.
+        }
+        return getChatReply(question);
+    };
+    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); refreshChatKnowledge(); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus(); };
     const closeChat = () => { chatPanel.hidden = true; chatLauncher.setAttribute("aria-expanded", "false"); chatLauncher.focus(); };
     chatLauncher.addEventListener("click", openChat); chatClose.addEventListener("click", closeChat);
-    chatForm.addEventListener("submit", (event) => { event.preventDefault(); const question = chatInput.value.trim(); if (!question) return; addChatMessage(question, "visitor"); chatInput.value = ""; window.setTimeout(() => addChatMessage(getChatReply(question), "assistant"), 220); });
+    chatForm.addEventListener("submit", async (event) => { event.preventDefault(); const question = chatInput.value.trim(); if (!question) return; addChatMessage(question, "visitor"); chatInput.value = ""; window.setTimeout(async () => addChatMessage(await getConversationalReply(question), "assistant"), 220); });
     document.querySelectorAll("[data-chat-prompt]").forEach((button) => button.addEventListener("click", () => { openChat(); chatInput.value = button.dataset.chatPrompt; chatForm.requestSubmit(); }));
 
     document.addEventListener("keydown", (event) => {

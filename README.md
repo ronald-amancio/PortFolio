@@ -68,7 +68,8 @@ The portfolio includes a lightweight, privacy-first chat assistant. It answers f
 - Uses friendly, concise replies and redirects questions outside the approved portfolio scope.
 - Detects common offensive language and responds calmly without repeating or escalating abusive wording.
 - Keeps the user experience functional without exposing an API key in GitHub Pages.
+- Reloads `resources/data/assistant-knowledge.json` whenever the assistant opens, so approved CV/project updates can be published without rewriting the chat logic.
 
 ## Production AI upgrade
 
-The current implementation is a deterministic portfolio assistant, so it works on static GitHub Pages with no external service dependency. A future free-tier model can be connected through a small serverless proxy (for example, a Cloudflare Worker or Vercel Function). The browser should call that proxy rather than calling a model provider directly; API keys must remain server-side. The proxy should preserve the same knowledge boundary, safety redirect, rate limiting, and fallback reply.
+The current implementation is a deterministic portfolio assistant, so it works on static GitHub Pages with no external service dependency. To connect Gemini or Groq, define `window.PORTFOLIO_AI_ENDPOINT` in a small server-side configuration layer. The browser will POST the visitor question and refreshed knowledge to that endpoint, while falling back locally if the proxy is unavailable. API keys must remain server-side. The proxy should preserve the same knowledge boundary, safety redirect, rate limiting, and fallback reply.
