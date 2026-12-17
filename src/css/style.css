@@ -42,7 +42,7 @@ body.modal-open { overflow: hidden; }
 .chat-launcher-icon::after { width: 8px; height: 5px; content: ""; border-right: 2px solid #0b5662; border-bottom: 2px solid #0b5662; transform: translate(6px, 7px) skewY(-25deg); }
 .chat-launcher-label { position: absolute; right: 58px; padding: 7px 10px; color: #eff8f8; border-radius: 7px; background: #123c55; box-shadow: 0 8px 20px rgba(0,0,0,.25); font-size: 11px; white-space: nowrap; opacity: 0; visibility: hidden; transform: translateX(4px); transition: opacity .18s ease, transform .18s ease, visibility .18s ease; }
 .portfolio-chat-launcher:hover .chat-launcher-label, .portfolio-chat-launcher:focus-visible .chat-launcher-label { opacity: 1; visibility: visible; transform: translateX(0); }
-.portfolio-chat { position: fixed; right: 24px; bottom: 84px; z-index: 2501; display: flex; width: min(390px, calc(100vw - 32px)); max-height: min(680px, calc(100vh - 110px)); flex-direction: column; overflow: hidden; color: #112833; border: 1px solid rgba(255,255,255,.25); border-radius: 18px; background: #f7f5ef; box-shadow: 0 28px 70px rgba(0,0,0,.58); animation: chat-in .2s ease-out; }
+.portfolio-chat { position: fixed; right: 24px; bottom: calc(84px + var(--chat-keyboard-offset, 0px)); z-index: 2501; display: flex; width: min(390px, calc(100vw - 32px)); height: min(680px, calc(var(--chat-visible-height, 100dvh) - 110px)); flex-direction: column; overflow: hidden; color: #112833; border: 1px solid rgba(255,255,255,.25); border-radius: 18px; background: #f7f5ef; box-shadow: 0 28px 70px rgba(0,0,0,.58); animation: chat-in .2s ease-out; }
 .portfolio-chat[hidden], .portfolio-chat-launcher[aria-expanded="true"] { display: none; }
 @keyframes chat-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
 .portfolio-chat-header { display: flex; align-items: center; justify-content: space-between; padding: 17px 18px; color: #f2fbfc; background: linear-gradient(110deg, #123c55, #0c2637); }
@@ -52,7 +52,7 @@ body.modal-open { overflow: hidden; }
 .chat-status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: #35df8a; box-shadow: 0 0 0 0 rgba(53,223,138,.65); animation: chat-status-pulse 5.5s ease-in-out infinite; }
 @keyframes chat-status-pulse { 0%, 72%, 100% { box-shadow: 0 0 0 0 rgba(53,223,138,.5); } 86% { box-shadow: 0 0 0 7px rgba(53,223,138,0); } }
 .portfolio-chat-close { color: #f2fbfc; border: 0; background: transparent; font-size: 25px; cursor: pointer; }
-.portfolio-chat-messages { display: grid; gap: 10px; min-height: 250px; overflow-y: auto; padding: 17px; }
+.portfolio-chat-messages { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 17px; }
 .portfolio-chat-message { max-width: 90%; padding: 10px 12px; border-radius: 14px; font-size: 13px; line-height: 1.45; }
 .portfolio-chat-message.assistant { background: #e4eef0; }
 .portfolio-chat-message.visitor { justify-self: end; color: #10222b; background: #ff705d; }
@@ -63,7 +63,8 @@ body.modal-open { overflow: hidden; }
 .portfolio-chat-form input:focus { border-color: #149d99; box-shadow: 0 0 0 3px rgba(20,157,153,.14); }
 .portfolio-chat-form button { width: 39px; color: #fff; border: 0; border-radius: 9px; background: #149d99; cursor: pointer; }
 .portfolio-chat-note { margin: 0; padding: 0 16px 13px; color: #708187; font-size: 10px; }
-@media (max-width: 520px) { .portfolio-chat-launcher { right: 14px; bottom: 76px; } .portfolio-chat { right: 8px; bottom: 70px; width: calc(100vw - 16px); max-height: calc(100vh - 88px); } }
+@media (max-width: 900px) { .portfolio-chat { right: 16px; bottom: calc(76px + var(--chat-keyboard-offset, 0px)); width: min(390px, calc(100vw - 32px)); height: min(680px, calc(var(--chat-visible-height, 100dvh) - 96px)); } }
+@media (max-width: 520px) { .portfolio-chat-launcher { right: 14px; bottom: 76px; } .portfolio-chat { right: 8px; bottom: calc(70px + var(--chat-keyboard-offset, 0px)); width: calc(100vw - 16px); height: calc(var(--chat-visible-height, 100dvh) - 88px); border-radius: 16px; } }
 [hidden] { display: none !important; }
 
 button, input, textarea { font: inherit; }

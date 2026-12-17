@@ -427,6 +427,17 @@ document.addEventListener("DOMContentLoaded", () => {
     const chatForm = document.getElementById("portfolioChatForm");
     const chatInput = document.getElementById("portfolioChatInput");
     const chatAiEndpoint = window.PORTFOLIO_AI_ENDPOINT || "";
+    const syncChatViewport = () => {
+        const viewport = window.visualViewport;
+        const visibleHeight = viewport ? viewport.height : window.innerHeight;
+        const keyboardOffset = Math.max(0, window.innerHeight - visibleHeight);
+        document.documentElement.style.setProperty("--chat-visible-height", `${visibleHeight}px`);
+        document.documentElement.style.setProperty("--chat-keyboard-offset", `${keyboardOffset}px`);
+    };
+    syncChatViewport();
+    window.addEventListener("resize", syncChatViewport, { passive: true });
+    window.visualViewport?.addEventListener("resize", syncChatViewport, { passive: true });
+    window.visualViewport?.addEventListener("scroll", syncChatViewport, { passive: true });
     const offensiveWords = /(?:\b(?:fuck|shit|bitch|asshole|bastard|idiot|stupid|dumbass|moron|cunt|slut|whore)\b|\b(?:f+u+c+k|s+h+i+t)\b)/i;
     const chatKnowledge = {
         projects: "Ronald's strongest matches are TenFreight Portal V2 for logistics workflows, Celestial Meadows for enterprise HR and operations, and Sharpsuite and TenFreight Website for WordPress service-led experiences.",
@@ -471,7 +482,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         return getChatReply(question);
     };
-    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); refreshChatKnowledge(); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus(); };
+    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); syncChatViewport(); refreshChatKnowledge(); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus({ preventScroll: true }); window.setTimeout(() => { syncChatViewport(); chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 80); };
+    chatInput.addEventListener("focus", () => window.setTimeout(() => { syncChatViewport(); chatInput.scrollIntoView({ block: "nearest", behavior: "smooth" }); }, 120));
     const closeChat = () => { chatPanel.hidden = true; chatLauncher.setAttribute("aria-expanded", "false"); chatLauncher.focus(); };
     chatLauncher.addEventListener("click", openChat); chatClose.addEventListener("click", closeChat);
     chatForm.addEventListener("submit", async (event) => { event.preventDefault(); const question = chatInput.value.trim(); if (!question) return; addChatMessage(question, "visitor"); chatInput.value = ""; window.setTimeout(async () => addChatMessage(await getConversationalReply(question), "assistant"), 220); });
