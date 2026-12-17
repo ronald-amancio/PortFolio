@@ -431,8 +431,10 @@ document.addEventListener("DOMContentLoaded", () => {
         const viewport = window.visualViewport;
         const visibleHeight = viewport ? viewport.height : window.innerHeight;
         const keyboardOffset = Math.max(0, window.innerHeight - visibleHeight);
+        const viewportOffsetTop = viewport ? viewport.offsetTop : 0;
         document.documentElement.style.setProperty("--chat-visible-height", `${visibleHeight}px`);
         document.documentElement.style.setProperty("--chat-keyboard-offset", `${keyboardOffset}px`);
+        document.documentElement.style.setProperty("--chat-viewport-offset-top", `${viewportOffsetTop}px`);
         chatPanel.classList.toggle("keyboard-open", keyboardOffset > 120);
     };
     syncChatViewport();
