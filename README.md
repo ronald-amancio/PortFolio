@@ -57,3 +57,18 @@ PortFolio/
     ├── files/
     └── images/
 ```
+# Portfolio AI Assistant
+
+The portfolio includes a lightweight, privacy-first chat assistant. It answers from the approved portfolio knowledge in `src/js/script.js`, including Ronald's CV themes, experience, skills, project summaries, availability, and contact paths.
+
+## Conversation behavior
+
+- Opens as a responsive desktop panel or phone-sized chat view.
+- Supports greeting language such as “Hi”, “Hello”, “Good morning”, “Good afternoon”, “Good evening”, and “Thank you”.
+- Uses friendly, concise replies and redirects questions outside the approved portfolio scope.
+- Detects common offensive language and responds calmly without repeating or escalating abusive wording.
+- Keeps the user experience functional without exposing an API key in GitHub Pages.
+
+## Production AI upgrade
+
+The current implementation is a deterministic portfolio assistant, so it works on static GitHub Pages with no external service dependency. A future free-tier model can be connected through a small serverless proxy (for example, a Cloudflare Worker or Vercel Function). The browser should call that proxy rather than calling a model provider directly; API keys must remain server-side. The proxy should preserve the same knowledge boundary, safety redirect, rate limiting, and fallback reply.

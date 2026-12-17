@@ -420,6 +420,42 @@ document.addEventListener("DOMContentLoaded", () => {
         trigger.addEventListener("click", () => closeModal(contactModal));
     });
 
+    const chatLauncher = document.getElementById("portfolioChatLauncher");
+    const chatPanel = document.getElementById("portfolioChat");
+    const chatClose = document.getElementById("portfolioChatClose");
+    const chatMessages = document.getElementById("portfolioChatMessages");
+    const chatForm = document.getElementById("portfolioChatForm");
+    const chatInput = document.getElementById("portfolioChatInput");
+    const offensiveWords = /(?:\b(?:fuck|shit|bitch|asshole|bastard|idiot|stupid|dumbass|moron|cunt|slut|whore)\b|\b(?:f+u+c+k|s+h+i+t)\b)/i;
+    const chatKnowledge = {
+        projects: "Ronald's strongest matches are TenFreight Portal V2 for logistics workflows, Celestial Meadows for enterprise HR and operations, and Sharpsuite and TenFreight Website for WordPress service-led experiences.",
+        tech: "Ronald works across C#, .NET, ASP.NET MVC, Web API, Blazor, React, SQL Server, MySQL, WordPress, PHP, JavaScript, AI integrations, and workflow automation.",
+        availability: "Ronald is open to remote roles, contract work, and thoughtful collaborations. You can use the Contact button or book a call through Calendly.",
+        contact: "The quickest next step is to use Book a call in the contact section, or send a project brief through the portfolio contact form.",
+        greeting: "Hello! I’m Ronald’s portfolio assistant. I can explain his experience, projects, technology stack, availability, and next steps.",
+        fallback: "I can help with Ronald’s CV, experience, projects, technical stack, availability, and contact options. Try asking about a specific project or technology."
+    };
+    const addChatMessage = (text, role) => { const message = document.createElement("div"); message.className = `portfolio-chat-message ${role}`; message.textContent = text; chatMessages.appendChild(message); chatMessages.scrollTop = chatMessages.scrollHeight; };
+    const getChatReply = (question) => {
+        const clean = question.trim();
+        if (!clean) return "Please enter a question and I’ll do my best to help.";
+        if (offensiveWords.test(clean)) return "I’m happy to help, but let’s keep the conversation respectful. You can ask me about Ronald’s experience, projects, technology stack, availability, or how to book a call.";
+        const lower = clean.toLowerCase();
+        const greeting = /\b(hi|hello|hey|good morning|good afternoon|good evening|thanks|thank you)\b/.test(lower);
+        let reply = "";
+        if (/project|portfolio|logistics|freight|wordpress|celestial|sharpsuite/.test(lower)) reply = chatKnowledge.projects;
+        else if (/tech|stack|\.net|blazor|react|api|mvc|sql|php|javascript|automation/.test(lower)) reply = chatKnowledge.tech;
+        else if (/available|availability|remote|contract|hire|work with/.test(lower)) reply = chatKnowledge.availability;
+        else if (/contact|call|meeting|calendly|email|book/.test(lower)) reply = chatKnowledge.contact;
+        else reply = chatKnowledge.fallback;
+        return greeting ? `Thanks for reaching out. ${reply}` : reply;
+    };
+    const openChat = () => { chatPanel.hidden = false; chatLauncher.setAttribute("aria-expanded", "true"); if (!chatMessages.childElementCount) addChatMessage("Hello! I’m Ronald’s portfolio assistant. Ask about his experience, projects, tech stack, availability, or next steps.", "assistant"); chatInput.focus(); };
+    const closeChat = () => { chatPanel.hidden = true; chatLauncher.setAttribute("aria-expanded", "false"); chatLauncher.focus(); };
+    chatLauncher.addEventListener("click", openChat); chatClose.addEventListener("click", closeChat);
+    chatForm.addEventListener("submit", (event) => { event.preventDefault(); const question = chatInput.value.trim(); if (!question) return; addChatMessage(question, "visitor"); chatInput.value = ""; window.setTimeout(() => addChatMessage(getChatReply(question), "assistant"), 220); });
+    document.querySelectorAll("[data-chat-prompt]").forEach((button) => button.addEventListener("click", () => { openChat(); chatInput.value = button.dataset.chatPrompt; chatForm.requestSubmit(); }));
+
     document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         [projectModal, techModal, contactModal].forEach((modal) => {
